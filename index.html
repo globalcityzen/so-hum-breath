@@ -86,7 +86,7 @@ dialog :focus-visible{outline-color:#38101a}
 
 <section id="voiceBox">
   <h2>Do it in your own voice</h2>
-  <p>Seven short recordings cover the whole practice. Press Record, wait for 3, 2, 1, then speak or chant with the word on the screen. Use your own words or language if you like. Anything you leave out plays as breath sounds and bells.</p>
+  <p>The practice comes with a real voice, so you can start right away. To hear your own voice instead, make seven short recordings. Press Record, wait for 3, 2, 1, then speak or chant with the word on the screen. Use your own words or language if you like. Anything you leave out plays in the built-in voice.</p>
   <p>Your recordings are never uploaded. They stay in this browser on this device, and Delete removes them.</p>
   <div class="row"><button class="go" id="nextTake"></button><span id="tally"></span></div>
   <p id="takeMsg" role="status"></p>
@@ -102,8 +102,10 @@ dialog :focus-visible{outline-color:#38101a}
   <div><label for="pace">So Hum speed</label>
     <select id="pace"><option value="gentle">Gentle</option><option value="published">Published pace (fast)</option></select>
     <p id="paceNote"></p></div>
+  <div><label for="guide">Built-in voice</label><select id="guide"><option value="on">On</option><option value="off">Off</option></select>
+    <p>Gives every cue you haven't recorded yourself. With it off, you hear only your own recordings, breath sounds and bells.</p></div>
   <div><label for="voice">Computer voice</label><select id="voice"></select>
-    <p>Off unless you turn it on. It speaks any cue you haven't recorded yourself.</p></div>
+    <p>Off unless you turn it on. It speaks any cue that has no recording.</p></div>
   <div><label for="drone">Tanpura volume</label><input type="range" id="drone" min="0" max="100" value="55"></div>
   <div><label for="breath">Breath sound volume</label><input type="range" id="breath" min="0" max="100" value="60"></div>
 </section>
@@ -220,7 +222,7 @@ function tones(S, out, list, at, up, d) {
 }
 const bell = (S, out, at) => tones(S, out, [[277.2, .13], [278.4, .1], [748, .05], [1420, .02]], at, .012, 6);
 function sound(S, out, e, at, vox) {
-  const take = e.v && mine[e.v], chant = /-/.test(e.v);
+  const take = e.v && voiceOf(e.v), chant = /-/.test(e.v);
   if (take && e.c !== 'Hum') playMine(S.ctx, vox || out, take, at + (e.f === 'bell' ? 1.2 : 0)); // one So Hum recording covers both halves
   if (take && (chant || e.f === 'om')) return; // a chant replaces the breath sound, a word sits on top of it
   if (e.f === 'in' || e.f === 'out') breathe(S, out, e, at);
@@ -229,7 +231,8 @@ function sound(S, out, e, at, vox) {
 }
 
 /* ---------- your own voice: one take = one whole So-Hum breath ---------- */
-const mine = {};
+const mine = {}; let base = {}; // base: the voice that comes with the page
+const voiceOf = k => mine[k] || ($('guide').value === 'on' && base[k]);
 function playMine(ctx, out, take, at) {
   const b = ctx.createBuffer(1, take.pcm.length, take.sr), s = ctx.createBufferSource(); b.copyToChannel(take.pcm, 0);
   s.buffer = b; s.connect(out); s.start(Math.max(at, ctx.currentTime));
@@ -341,12 +344,13 @@ $('file').onchange = async e => {
   navigator.storage?.persist?.().catch(() => {}); rows(); const n = Object.keys(got).length;
   $('moveMsg').textContent = ok ? `Loaded ${n} recording${n === 1 ? '' : 's'}. They are saved on this device now.` : 'Loaded for now, but this browser could not save them for next time.';
 };
+fetch('voice.json').then(r => r.ok ? r.text() : Promise.reject()).then(t => { base = unpack(t); }).catch(() => {});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* ---------- settings ---------- */
 let saved = {}; try { saved = JSON.parse(localStorage.getItem('kriya-page') || '{}'); } catch {}
-const keep = () => { saved = { ...saved, pace: $('pace').value, drone: $('drone').value, breath: $('breath').value }; try { localStorage.setItem('kriya-page', JSON.stringify(saved)); } catch {} };
-for (const i of ['pace', 'drone', 'breath']) if (saved[i] != null) $(i).value = saved[i];
+const keep = () => { saved = { ...saved, pace: $('pace').value, guide: $('guide').value, drone: $('drone').value, breath: $('breath').value }; try { localStorage.setItem('kriya-page', JSON.stringify(saved)); } catch {} };
+for (const i of ['pace', 'guide', 'drone', 'breath']) if (saved[i] != null) $(i).value = saved[i];
 if (!$('pace').value) $('pace').value = 'gentle';
 let voices = [];
 const natural = v => /natural|online|google|premium|enhanced|siri/i.test(v.name);
@@ -368,6 +372,7 @@ const unlock = () => { if ($('voice').value) { const u = new SpeechSynthesisUtte
 const hush = () => self.speechSynthesis?.cancel();
 $('voice').onchange = () => { saved.voice = $('voice').value; keep(); speak('Breathe in. And let go.'); };
 const levels = () => { if (R) { R.S.drone.gain.value = $('drone').value / 100 * .35; R.air.gain.value = $('breath').value / 60; } };
+$('guide').onchange = keep;
 $('drone').oninput = $('breath').oninput = () => { levels(); keep(); };
 
 /* ---------- player ---------- */
@@ -409,7 +414,7 @@ function tick() { // sound is queued ahead so a hidden tab keeps time
   }
   while (R.i + 1 < q.length && q[R.i + 1].t <= t) R.i++;
   let cue = null; while (R.sp < q.length && q[R.sp].t <= t + .08) cue = q[R.sp++]; // slightly early: speech takes a moment to start
-  if (cue && !(cue.v && mine[cue.v])) speak(cue.say, cue.d);
+  if (cue && !(cue.v && voiceOf(cue.v))) speak(cue.say, cue.d);
   if (t >= plan.total) {
     const { ctx, S } = R; clearInterval(R.timer); S.drone.gain.setTargetAtTime(0, now, 1.2); bell(S, S.master, now); setTimeout(() => ctx.close(), 8000);
     R = null; ended(true); speak('The practice is complete. Roll to one side, and sit up slowly.');
@@ -444,7 +449,7 @@ $('list').onclick = e => { const b = e.target.closest('button'); if (b) ask(+b.d
 async function awake() { try { const l = await navigator.wakeLock.request('screen'); R ? lock = l : l.release(); } catch {} }
 document.addEventListener('visibilitychange', () => { if (R && !document.hidden) awake(); });
 show();
-self.kriya = { pack, unpack, cut, mine, keepTake, build, studio, sound, get run() { return R; }, get plan() { return plan; } };
+self.kriya = { get base() { return base; }, pack, unpack, cut, mine, keepTake, build, studio, sound, get run() { return R; }, get plan() { return plan; } };
 }
 </script>
 </body>

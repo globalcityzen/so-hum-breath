@@ -1,7 +1,7 @@
 // Keeps the page usable without a connection. Online, the newest version always wins.
-const CACHE = 'so-hum-1', CORE = ['./', 'manifest.webmanifest', 'icon.png'];
+const CACHE = 'so-hum-3', CORE = ['./', 'manifest.webmanifest', 'icon.png', 'voice.json'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('so-hum-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url), ours = u.href.startsWith(self.registration.scope), font = /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
   if (e.request.method !== 'GET' || !(ours || font)) return;
