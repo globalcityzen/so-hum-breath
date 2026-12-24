@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>So Hum breath practice</title>
-<meta name="description" content="A free, unofficial follow-along for Ujjayi breath, bellows breath, three Oms and So Hum breathing. Record So Hum in your own voice. For people who have already learned Sudarshan Kriya.">
+<meta name="description" content="A free, unofficial follow-along for Ujjayi breath, bellows breath, three Oms and So Hum breathing. Record the cues in your own voice. For people who have already learned Sudarshan Kriya.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234a1222'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23f5a524'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&family=Rozha+One&display=swap">
 <style>
@@ -46,7 +46,7 @@ button.go:hover{background:#ffba49}
 #opts label{display:block;font-weight:600;margin-bottom:6px}
 #opts p{color:var(--soft);font-size:16px;margin-top:6px}
 input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
-.take{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.take b{width:76px}.take span{width:120px;color:var(--soft)}#takes{margin-top:20px}#voiceBox h2{margin-bottom:12px}
+.take{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.take div{flex:1 1 240px}.take b{display:block}.take span{color:var(--soft);font-size:16px}#voiceBox .row{justify-content:flex-start;align-items:center}#voiceBox p+p,#takeMsg{margin-top:12px}[hidden]{display:none}#takeMsg{min-height:1.55em}#takes{margin-top:20px}#voiceBox h2{margin-bottom:12px}
 footer h2{margin-bottom:12px}footer p+p{margin-top:12px}
 dialog{background:var(--ink);color:#38101a;border:0;border-radius:16px;padding:28px;max-width:560px;width:calc(100% - 32px)}
 dialog::backdrop{background:#1d050ccc}
@@ -76,17 +76,18 @@ dialog :focus-visible{outline-color:#38101a}
     <button id="skip" disabled>Next stage</button>
     <button id="stop" disabled>Stop</button>
   </div>
-  <p><a href="#voiceBox">Record So Hum in your own voice</a></p>
+  <p><a href="#voiceBox">Record the practice in your own voice</a></p>
 </header>
 
 <section id="stages"><h2>The practice, stage by stage</h2><ol id="list"></ol></section>
 
 <section id="voiceBox">
-  <h2>Chant it in your own voice</h2>
-  <p>Record one breath at each speed: "Sohhh" for the whole breath in, straight into "Hummm" for the whole breath out. After a 3, 2, 1 the page shows you when to change. Your recording then plays on every So Hum breath. </p>
-  <p>Your recording is never uploaded. It stays in this browser on this device, and Delete removes it.</p>
-  <div id="takes"></div>
+  <h2>Do it in your own voice</h2>
+  <p>Seven short recordings cover the whole practice. Press Record, wait for 3, 2, 1, then speak or chant with the word on the screen. Use your own words or language if you like. Anything you leave out plays as breath sounds and bells.</p>
+  <p>Your recordings are never uploaded. They stay in this browser on this device, and Delete removes them.</p>
+  <div class="row"><button class="go" id="nextTake"></button><span id="tally"></span></div>
   <p id="takeMsg" role="status"></p>
+  <div id="takes"></div>
 </section>
 
 <section id="opts">
@@ -94,8 +95,8 @@ dialog :focus-visible{outline-color:#38101a}
   <div><label for="pace">So Hum speed</label>
     <select id="pace"><option value="gentle">Gentle</option><option value="published">Published pace (fast)</option></select>
     <p id="paceNote"></p></div>
-  <div><label for="voice">Voice</label><select id="voice"></select>
-    <p>Speaks every cue, including each So and Hum, so you can keep your eyes closed. Voices come from your browser. Microsoft Edge usually has the most natural ones.</p></div>
+  <div><label for="voice">Computer voice</label><select id="voice"></select>
+    <p>Off unless you turn it on. It speaks any cue you haven't recorded yourself.</p></div>
   <div><label for="drone">Tanpura volume</label><input type="range" id="drone" min="0" max="100" value="55"></div>
   <div><label for="breath">Breath sound volume</label><input type="range" id="breath" min="0" max="100" value="60"></div>
 </section>
@@ -131,7 +132,8 @@ const STAGES = [
 // one segment: s stage, d seconds, c cue, w where text, a..b lotus openness, f sound, say spoken line
 function build(paceName) {
   const P = PACE[paceName], seg = [];
-  const add = (s, d, c, w, a, b, f, say) => seg.push({ s, d, c, w, a, b, f, say });
+  const WORD = { 'Breathe in': 'in', In: 'in', 'Breathe out': 'out', Out: 'out', Hold: 'hold', Om: 'om', Rest: 'relax', 'Breathe normally': 'relax' };
+  const add = (s, d, c, w, a, b, f, say) => seg.push({ s, d, c, w, a, b, f, say, v: WORD[c] });
   const calm = (s, d, w, say, f) => add(s, d, s === 4 ? 'Rest' : 'Breathe normally', w, .35, .35, f, say);
   calm(0, 12, 'Settle in', 'Sit comfortably, with your back straight. Close your eyes. We begin with Ujjayi breath.', 'bell');
   for (let i = 1; i <= 10; i++) {
@@ -211,7 +213,9 @@ function tones(S, out, list, at, up, d) {
 }
 const bell = (S, out, at) => tones(S, out, [[277.2, .13], [278.4, .1], [748, .05], [1420, .02]], at, .012, 6);
 function sound(S, out, e, at, vox) {
-  if (e.v && mine[e.v]) { if (e.c === 'So') playMine(S.ctx, vox || out, mine[e.v], at); return; } // one recording covers So and Hum
+  const take = e.v && mine[e.v], chant = /-/.test(e.v);
+  if (take && e.c !== 'Hum') playMine(S.ctx, vox || out, take, at + (e.f === 'bell' ? 1.2 : 0)); // one So Hum recording covers both halves
+  if (take && (chant || e.f === 'om')) return; // a chant replaces the breath sound, a word sits on top of it
   if (e.f === 'in' || e.f === 'out') breathe(S, out, e, at);
   else if (e.f === 'om') tones(S, S.master, [[138.6, .12], [139.1, .08], [277.2, .05], [415.8, .015]], at, 2.5, e.d);
   else if (e.f === 'bell') bell(S, S.master, at);
@@ -237,11 +241,24 @@ function cut(pcm, sr, go, d) { // go: second the cue appeared; keep d seconds fr
 const db = new Promise((ok, no) => { const q = indexedDB.open('kriya-voice', 1); q.onupgradeneeded = () => q.result.createObjectStore('takes'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
 db.catch(() => {});
 const box = async (mode, fn) => { const x = (await db).transaction('takes', mode), r = fn(x.objectStore('takes')); return new Promise((ok, no) => { x.oncomplete = () => ok(r.result); x.onerror = () => no(x.error); }); };
-let taking = false;
+const WORDS = [
+  // key, name, seconds, how to say it, what the screen shows
+  ['long', 'So Hum, long', 0, '', ['Sohhh', 'Hummm']], ['medium', 'So Hum, medium', 0, '', ['Sohhh', 'Hummm']], ['short', 'So Hum, short', 0, '', ['So', 'Hum']],
+  ['in', 'In', 1.4, 'Used in Ujjayi, bellows breath and before each Om', ['In']], ['out', 'Out', 1.4, 'Used in Ujjayi and bellows breath', ['Out']],
+  ['hold', 'Hold', 1.8, 'Used in Ujjayi', ['Hold']], ['om', 'Om', 10, 'One long chant, 10 seconds', ['Ommm']],
+  ['relax', 'Relax (optional)', 5, 'For the rests. Say it any way you like, up to 5 seconds', ['Relax']],
+];
+const isChant = k => k === 'long' || k === 'medium' || k === 'short';
+const keyOf = k => isChant(k) ? $('pace').value + '-' + k : k;
+const secs = ([k, , d]) => isChant(k) ? PACE[$('pace').value][k] : d;
+const nice = s => +s.toFixed(1);
+let taking = null;
 function rows() {
-  const pace = $('pace').value;
-  $('takes').innerHTML = ['long', 'medium', 'short'].map(p => { const k = pace + '-' + p, has = mine[k];
-    return `<div class="take"><b>${p[0].toUpperCase() + p.slice(1)}</b><span>${has ? 'Your voice' : 'Not recorded'}</span><button data-rec="${p}" aria-label="Record ${p} breath">${has ? 'Record again' : 'Record'}</button>${has ? `<button data-hear="${p}" aria-label="Hear ${p} breath">Hear it</button><button data-del="${p}" aria-label="Delete ${p} breath">Delete</button>` : ''}</div>`; }).join('');
+  $('takes').innerHTML = WORDS.map(w => { const [k, name, , how] = w, has = mine[keyOf(k)], half = nice(secs(w) / 2);
+    return `<div class="take"><div><b>${name}</b><span>${how || `So for ${half} seconds, Hum for ${half}`}</span></div><button data-rec="${k}" aria-label="Record ${name}">${has ? 'Record again' : 'Record'}</button>${has ? `<button data-hear="${k}" aria-label="Hear ${name}">Hear it</button><button data-del="${k}" aria-label="Delete ${name}">Delete</button>` : ''}</div>`; }).join('');
+  const need = WORDS.filter(w => w[0] !== 'relax'), next = need.find(w => !mine[keyOf(w[0])]), done = need.filter(w => mine[keyOf(w[0])]).length;
+  $('nextTake').hidden = !next; $('nextTake').textContent = next ? 'Record next: ' + next[1] : ''; $('nextTake').dataset.rec = next ? next[0] : '';
+  $('tally').textContent = next ? `${done} of 7 recorded` : 'All 7 recorded. The whole practice is in your voice.';
 }
 async function keepTake(k, take) {
   mine[k] = take; rows();
@@ -251,34 +268,39 @@ async function keepTake(k, take) {
 async function record(p) {
   if (taking) return; if (R) $('stop').click();
   if (!navigator.mediaDevices || !self.MediaRecorder) { $('takeMsg').textContent = 'This browser cannot record. Try the latest Chrome, Edge or Safari.'; return; }
-  let mic; try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false } }); }
-  catch { $('takeMsg').textContent = 'The microphone is blocked. Allow it in the browser and press Record again.'; return; }
-  taking = true; $('play').disabled = true; hush(); scrollTo(0, 0);
-  const k = $('pace').value + '-' + p, d = PACE[$('pace').value][p], parts = [], m = new MediaRecorder(mic), wait = ms => new Promise(r => setTimeout(r, ms));
-  $('pace').disabled = true; m.ondataavailable = e => parts.push(e.data);
+  // noise suppression is off because it can swallow a long, steady chant
+  taking = { stop: false }; let mic; try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  catch { taking = null; $('takeMsg').textContent = 'The microphone is blocked. Allow it in the browser and press Record again.'; return; }
+  const me = taking, w = WORDS.find(w => w[0] === p), show = w[4], k = keyOf(p), d = secs(w), parts = [], m = new MediaRecorder(mic), wait = ms => new Promise(r => setTimeout(r, ms));
+  $('play').disabled = $('pace').disabled = true; $('stop').disabled = false; $('stop').textContent = 'Cancel'; hush(); hearing?.close(); hearing = null; scrollTo(0, 0);
+  m.ondataavailable = e => parts.push(e.data);
   const began = new Promise(r => m.onstart = () => r(performance.now())); m.start(); const t0 = await began;
-  $('where').textContent = `${p[0].toUpperCase() + p.slice(1)} breath: chant So for ${(d / 2).toFixed(1)} seconds, then Hum for ${(d / 2).toFixed(1)}, without a gap`;
-  for (const n of [3, 2, 1]) { $('cue').textContent = n; lotus(0); await wait(1000); }
+  $('where').textContent = isChant(p) ? `So for ${nice(d / 2)} seconds, then straight into Hum for ${nice(d / 2)}` : p === 'om' ? 'Chant Om for the full 10 seconds' : `Say "${show[0]}" when it appears`;
+  for (const n of [3, 2, 1]) if (!me.stop) { $('cue').textContent = n; lotus(0); await wait(1000); }
   const go = performance.now(); let x;
-  while ((x = (performance.now() - go) / 1000 / d) < 1) { $('cue').textContent = x < .5 ? 'Sohhh' : 'Hummm'; lotus(x < .5 ? x * 2 : 2 - x * 2); await wait(16); }
-  $('cue').textContent = 'Good'; await wait(1000);
+  while (!me.stop && (x = (performance.now() - go) / 1000 / d) < 1) { $('cue').textContent = show[Math.floor(x * show.length)]; $('count').textContent = d >= 3 ? Math.ceil(d * (1 - x)) : ''; lotus(show.length > 1 ? (x < .5 ? x * 2 : 2 - x * 2) : 1 - x); await wait(16); }
+  if (!me.stop) { $('cue').textContent = 'Good'; await wait(1000); }
   const ended = new Promise(r => m.onstop = r); m.stop(); await ended; mic.getTracks().forEach(t => t.stop());
-  taking = false; $('play').disabled = $('pace').disabled = false; idle(); $('takes').scrollIntoView({ block: 'center' });
+  taking = null; $('play').disabled = $('pace').disabled = false; $('stop').disabled = true; $('stop').textContent = 'Stop'; idle(); $('voiceBox').scrollIntoView();
+  if (me.stop) { $('takeMsg').textContent = 'Cancelled.'; return; }
   try {
-    const b = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await new Blob(parts).arrayBuffer());
+    const b = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await new Blob(parts, { type: m.mimeType }).arrayBuffer());
     const take = cut(b.getChannelData(0), b.sampleRate, (go - t0) / 1000, d);
     take ? await keepTake(k, take) : $('takeMsg').textContent = 'I could not hear a voice in that. Move closer to the microphone and try again.';
   } catch { $('takeMsg').textContent = 'That recording did not work. Please try again.'; }
 }
-function hear(p) { // three breaths in a row, as in the practice
-  const take = mine[$('pace').value + '-' + p], ctx = new AudioContext(), d = take.pcm.length / take.sr;
-  for (let i = 0; i < 3; i++) playMine(ctx, ctx.destination, take, ctx.currentTime + .1 + i * d); setTimeout(() => ctx.close(), d * 3000 + 500);
+let hearing = null;
+function hear(p) { // a chant plays three times in a row, as in the practice
+  hearing?.close(); const take = mine[keyOf(p)], ctx = hearing = new AudioContext(), d = take.pcm.length / take.sr, n = isChant(p) ? 3 : 1;
+  for (let i = 0; i < n; i++) playMine(ctx, ctx.destination, take, ctx.currentTime + .1 + i * d);
+  setTimeout(() => { if (hearing === ctx) { ctx.close(); hearing = null; } }, d * n * 1000 + 500);
 }
+$('nextTake').onclick = e => record(e.target.dataset.rec);
 $('takes').onclick = async e => {
   const { rec, hear: h, del } = e.target.dataset; if (rec) record(rec); if (h) hear(h);
-  if (del) { const k = $('pace').value + '-' + del; delete mine[k]; rows(); $('takeMsg').textContent = 'Deleted.'; try { await box('readwrite', s => s.delete(k)); } catch {} }
+  if (del) { const k = keyOf(del); delete mine[k]; rows(); $('takeMsg').textContent = 'Deleted.'; try { await box('readwrite', s => s.delete(k)); } catch {} }
 };
-(async () => { for (const a in PACE) for (const p of ['long', 'medium', 'short']) try { const t = await box('readonly', s => s.get(a + '-' + p)); if (t) mine[a + '-' + p] = t; } catch {} rows(); })();
+(async () => { const all = WORDS.flatMap(([k]) => isChant(k) ? Object.keys(PACE).map(a => a + '-' + k) : k); for (const k of all) try { const t = await box('readonly', s => s.get(k)); if (t) mine[k] = t; } catch {} rows(); })();
 
 /* ---------- settings ---------- */
 let saved = {}; try { saved = JSON.parse(localStorage.getItem('kriya-page') || '{}'); } catch {}
@@ -291,7 +313,7 @@ function fillVoices() {
   if (!self.speechSynthesis) { $('voice').innerHTML = '<option value="">Not available in this browser</option>'; return; }
   voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => (natural(b) * 2 + /IN$/i.test(b.lang)) - (natural(a) * 2 + /IN$/i.test(a.lang)));
   $('voice').replaceChildren(new Option('Off', ''), ...voices.map(v => new Option(`${v.name} (${v.lang})`, v.voiceURI)));
-  const pick = saved.voice ?? voices[0]?.voiceURI;
+  const pick = saved.voice ?? '';
   $('voice').value = voices.some(v => v.voiceURI === pick) ? pick : '';
 }
 fillVoices(); self.speechSynthesis?.addEventListener?.('voiceschanged', fillVoices);
@@ -370,13 +392,13 @@ function draw() {
   $('skip').disabled = e.s === STAGES.length - 1;
   requestAnimationFrame(draw);
 }
-function ask(s) { from = s; if (R) { if (R.paused) toggle(); jump(s); scrollTo(0, 0); } else if (begun) { start(s); scrollTo(0, 0); } else $('safe').showModal(); }
+function ask(s) { if (taking) return; hearing?.close(); hearing = null; from = s; if (R) { if (R.paused) toggle(); jump(s); scrollTo(0, 0); } else if (begun) { start(s); scrollTo(0, 0); } else $('safe').showModal(); }
 async function toggle() { R.paused = !R.paused; $('play').textContent = R.paused ? 'Resume' : 'Pause'; if (R.paused) hush(); await (R.paused ? R.ctx.suspend() : R.ctx.resume()); }
 $('play').onclick = () => R ? toggle() : ask(0);
 $('ok').onclick = () => { begun = true; $('safe').close(); start(from); scrollTo(0, 0); };
 $('no').onclick = () => $('safe').close();
 $('skip').onclick = () => ask(Math.min(STAGES.length - 1, plan.seg[R.i].s + 1));
-$('stop').onclick = () => { clearInterval(R.timer); R.ctx.close(); R = null; hush(); ended(); };
+$('stop').onclick = () => { if (taking) { taking.stop = true; return; } clearInterval(R.timer); R.ctx.close(); R = null; hush(); ended(); };
 $('list').onclick = e => { const b = e.target.closest('button'); if (b) ask(+b.dataset.s); };
 async function awake() { try { const l = await navigator.wakeLock.request('screen'); R ? lock = l : l.release(); } catch {} }
 document.addEventListener('visibilitychange', () => { if (R && !document.hidden) awake(); });
