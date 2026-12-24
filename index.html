@@ -7,6 +7,9 @@
 <meta name="description" content="A free, unofficial follow-along for Ujjayi breath, bellows breath, three Oms and So Hum breathing. Record the cues in your own voice. For people who have already learned Sudarshan Kriya.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234a1222'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23f5a524'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&family=Rozha+One&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#4a1222">
 <style>
 :root{color-scheme:dark;--bg:#4a1222;--deep:#380b18;--ink:#fff1e2;--soft:#eec3b6;--sun:#f5a524;--line:#8a4350}
 *{box-sizing:border-box;min-width:0}
@@ -46,7 +49,7 @@ button.go:hover{background:#ffba49}
 #opts label{display:block;font-weight:600;margin-bottom:6px}
 #opts p{color:var(--soft);font-size:16px;margin-top:6px}
 input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
-.take{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.take div{flex:1 1 240px}.take b{display:block}.take span{color:var(--soft);font-size:16px}#voiceBox .row{justify-content:flex-start;align-items:center}#voiceBox p+p,#takeMsg{margin-top:12px}[hidden]{display:none}#takeMsg{min-height:1.55em}#takes{margin-top:20px}#voiceBox h2{margin-bottom:12px}
+.take{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.take div{flex:1 1 240px}.take b{display:block}.take span{color:var(--soft);font-size:16px}#voiceBox .row{justify-content:flex-start;align-items:center}#voiceBox p+p,#takeMsg{margin-top:12px}[hidden]{display:none}#takeMsg,#moveMsg{min-height:1.55em}#moveT{margin:28px 0 8px}#moveMsg{margin-top:12px}#takes{margin-top:20px}#voiceBox h2{margin-bottom:12px}
 footer h2{margin-bottom:12px}footer p+p{margin-top:12px}
 dialog{background:var(--ink);color:#38101a;border:0;border-radius:16px;padding:28px;max-width:560px;width:calc(100% - 32px)}
 dialog::backdrop{background:#1d050ccc}
@@ -88,6 +91,10 @@ dialog :focus-visible{outline-color:#38101a}
   <div class="row"><button class="go" id="nextTake"></button><span id="tally"></span></div>
   <p id="takeMsg" role="status"></p>
   <div id="takes"></div>
+  <h3 id="moveT">Use your voice on another device</h3>
+  <p>Save a backup here, send the file to your other device, then open this page there and load it.</p>
+  <div class="row"><button id="saveAll">Save a backup</button><button id="loadAll">Load a backup</button><input type="file" id="file" aria-label="Backup file" hidden></div>
+  <p id="moveMsg" role="status"></p>
 </section>
 
 <section id="opts">
@@ -262,7 +269,7 @@ function rows() {
 }
 async function keepTake(k, take) {
   mine[k] = take; rows();
-  try { await box('readwrite', s => s.put(take, k)); $('takeMsg').textContent = 'Saved. Press Hear it to check.'; }
+  try { await box('readwrite', s => s.put(take, k)); navigator.storage?.persist?.().catch(() => {}); $('takeMsg').textContent = 'Saved. Press Hear it to check.'; }
   catch { $('takeMsg').textContent = 'Recorded, but this browser could not save it for next time.'; }
 }
 async function record(p) {
@@ -301,6 +308,40 @@ $('takes').onclick = async e => {
   if (del) { const k = keyOf(del); delete mine[k]; rows(); $('takeMsg').textContent = 'Deleted.'; try { await box('readwrite', s => s.delete(k)); } catch {} }
 };
 (async () => { const all = WORDS.flatMap(([k]) => isChant(k) ? Object.keys(PACE).map(a => a + '-' + k) : k); for (const k of all) try { const t = await box('readonly', s => s.get(k)); if (t) mine[k] = t; } catch {} rows(); })();
+
+/* ---------- move recordings between devices: one file, 16-bit audio as text ---------- */
+const allKeys = WORDS.flatMap(([k]) => isChant(k) ? Object.keys(PACE).map(a => a + '-' + k) : k);
+function pack() {
+  const takes = {};
+  for (const k of allKeys) if (mine[k]) {
+    const a = Int16Array.from(mine[k].pcm, v => Math.max(-1, Math.min(1, v)) * 32767), b = new Uint8Array(a.buffer); let s = '';
+    for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768));
+    takes[k] = { sr: mine[k].sr, pcm: btoa(s) };
+  }
+  return JSON.stringify({ kind: 'so-hum-voice', version: 1, takes });
+}
+function unpack(text) { // a file from anywhere: accept only known recordings of a sane size
+  const f = JSON.parse(text), got = {}; if (f?.kind !== 'so-hum-voice' || typeof f.takes !== 'object') throw Error('not a backup');
+  for (const k of allKeys) { const t = Object.hasOwn(f.takes, k) && f.takes[k]; if (!t || typeof t.pcm !== 'string' || t.pcm.length > 8e6 || !(t.sr >= 8000 && t.sr <= 192000)) continue;
+    const b = Uint8Array.from(atob(t.pcm), c => c.charCodeAt(0)), a = new Int16Array(b.buffer, 0, b.length >> 1); if (a.length && a.length / t.sr <= 31) got[k] = { sr: t.sr, pcm: Float32Array.from(a, v => v / 32767) }; }
+  if (!Object.keys(got).length) throw Error('empty'); return got;
+}
+$('saveAll').onclick = async () => {
+  if (!Object.keys(mine).length) { $('moveMsg').textContent = 'Record something first.'; return; }
+  const file = new File([pack()], 'so-hum-voice.txt', { type: 'text/plain' });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); $('moveMsg').textContent = 'Backup shared.'; return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  $('moveMsg').textContent = 'Saved to your downloads as so-hum-voice.txt.';
+};
+$('loadAll').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let got; try { if (f.size > 6e7) throw Error('too big'); got = unpack(await f.text()); } catch { $('moveMsg').textContent = 'That is not a So Hum backup file.'; return; }
+  let ok = true; for (const k in got) { mine[k] = got[k]; try { await box('readwrite', s => s.put(got[k], k)); } catch { ok = false; } }
+  navigator.storage?.persist?.().catch(() => {}); rows(); const n = Object.keys(got).length;
+  $('moveMsg').textContent = ok ? `Loaded ${n} recording${n === 1 ? '' : 's'}. They are saved on this device now.` : 'Loaded for now, but this browser could not save them for next time.';
+};
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* ---------- settings ---------- */
 let saved = {}; try { saved = JSON.parse(localStorage.getItem('kriya-page') || '{}'); } catch {}
@@ -403,7 +444,7 @@ $('list').onclick = e => { const b = e.target.closest('button'); if (b) ask(+b.d
 async function awake() { try { const l = await navigator.wakeLock.request('screen'); R ? lock = l : l.release(); } catch {} }
 document.addEventListener('visibilitychange', () => { if (R && !document.hidden) awake(); });
 show();
-self.kriya = { cut, mine, keepTake, build, studio, sound, get run() { return R; }, get plan() { return plan; } };
+self.kriya = { pack, unpack, cut, mine, keepTake, build, studio, sound, get run() { return R; }, get plan() { return plan; } };
 }
 </script>
 </body>

@@ -1,0 +1,16 @@
+{
+  "name": "So Hum breath practice",
+  "short_name": "So Hum",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#4a1222",
+  "theme_color": "#4a1222",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
