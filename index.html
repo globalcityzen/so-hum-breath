@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>So Hum breath practice</title>
+<meta name="description" content="A free, unofficial follow-along for Ujjayi breath, bellows breath, three Oms and So Hum breathing. Record So Hum in your own voice. For people who have already learned Sudarshan Kriya.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234a1222'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23f5a524'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&family=Rozha+One&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#4a1222;--deep:#380b18;--ink:#fff1e2;--soft:#eec3b6;--sun:#f5a524;--line:#8a4350}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,#cue{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,42px)}h2{font-size:32px}h3{font-size:25px}
+p{margin:0;max-width:68ch}
+a{color:var(--sun)}
+header,section,footer{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+header{text-align:center;padding-bottom:32px}
+header p{margin:8px auto 0;text-wrap:balance;color:var(--soft)}
+svg{display:block;width:min(100%,560px);height:auto;margin:8px auto 0}
+#cue{font-size:clamp(44px,8vw,64px);min-height:1.05em}
+#count{font-size:22px;min-height:1.55em;font-variant-numeric:tabular-nums}
+#where{font-weight:600;min-height:1.55em;color:var(--ink)}
+#bar{display:flex;gap:4px;max-width:760px;margin:16px auto 6px}
+#bar i{display:block;height:8px;background:#73303f;border-radius:4px;overflow:hidden}
+#bar b{display:block;height:100%;width:0;background:var(--sun)}
+#left{color:var(--soft);font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
+button,select{font:600 16px/1.2 Mukta,"Segoe UI",sans-serif;color:var(--ink);background:transparent;border:1px solid var(--soft);border-radius:24px;min-height:44px;padding:8px 20px;cursor:pointer}
+select{background:var(--deep);border-radius:8px;width:100%;font-weight:400}
+button:hover:not(:disabled){background:#6b2536}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--sun);border-color:var(--sun);color:#38101a;min-width:132px}
+button.go:hover{background:#ffba49}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#stages{background:var(--sun);color:#38101a}
+#stages ol{list-style:none;margin:20px 0 0;padding:0;border-bottom:1px solid #a4601a}
+#stages li{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) auto;gap:8px 28px;align-items:start;padding:20px 0;border-top:1px solid #a4601a}
+#stages li span{font-weight:600}
+#stages button{border-color:#38101a;color:#38101a}
+#stages button:hover{background:#ffc45f}
+#stages :focus-visible{outline-color:#38101a}
+#opts{background:var(--deep);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px 40px}
+#opts h2{grid-column:1/-1}
+#opts label{display:block;font-weight:600;margin-bottom:6px}
+#opts p{color:var(--soft);font-size:16px;margin-top:6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--sun)}
+.take{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.take b{width:76px}.take span{width:120px;color:var(--soft)}#takes{margin-top:20px}#voiceBox h2{margin-bottom:12px}
+footer h2{margin-bottom:12px}footer p+p{margin-top:12px}
+dialog{background:var(--ink);color:#38101a;border:0;border-radius:16px;padding:28px;max-width:560px;width:calc(100% - 32px)}
+dialog::backdrop{background:#1d050ccc}
+dialog p{margin-top:12px}
+dialog button{color:#38101a;border-color:#38101a}dialog button:hover{background:#f3d8c5}
+dialog :focus-visible{outline-color:#38101a}
+@media(max-width:700px){#stages li{grid-template-columns:minmax(0,1fr)}#stages button{justify-self:start}}
+</style>
+</head>
+<body>
+<header>
+  <h1>So Hum breath practice</h1>
+  <p>An unofficial follow-along for people who have already learned Sudarshan Kriya from a teacher.</p>
+  <svg viewBox="-280 -250 560 300" aria-hidden="true">
+    <clipPath id="sky"><path d="M-280 -250H280V22H-280Z"/></clipPath><g clip-path="url(#sky)"><circle id="sun" cy="-70" r="165" fill="#f5a524"/></g>
+    <g id="back"></g><g id="front"></g>
+    <ellipse cy="22" rx="262" ry="24" fill="#7a2338"/>
+    <ellipse cy="28" rx="190" ry="14" fill="#601a2c"/>
+  </svg>
+  <div id="cue">Ready</div>
+  <div id="count"></div>
+  <div id="where"></div>
+  <div id="bar" aria-hidden="true"></div>
+  <div id="left"></div>
+  <div class="row">
+    <button class="go" id="play">Begin</button>
+    <button id="skip" disabled>Next stage</button>
+    <button id="stop" disabled>Stop</button>
+  </div>
+  <p><a href="#voiceBox">Record So Hum in your own voice</a></p>
+</header>
+
+<section id="stages"><h2>The practice, stage by stage</h2><ol id="list"></ol></section>
+
+<section id="voiceBox">
+  <h2>Chant it in your own voice</h2>
+  <p>Record one breath at each speed: "Sohhh" for the whole breath in, straight into "Hummm" for the whole breath out. After a 3, 2, 1 the page shows you when to change. Your recording then plays on every So Hum breath. </p>
+  <p>Your recording is never uploaded. It stays in this browser on this device, and Delete removes it.</p>
+  <div id="takes"></div>
+  <p id="takeMsg" role="status"></p>
+</section>
+
+<section id="opts">
+  <h2>Settings</h2>
+  <div><label for="pace">So Hum speed</label>
+    <select id="pace"><option value="gentle">Gentle</option><option value="published">Published pace (fast)</option></select>
+    <p id="paceNote"></p></div>
+  <div><label for="voice">Voice</label><select id="voice"></select>
+    <p>Speaks every cue, including each So and Hum, so you can keep your eyes closed. Voices come from your browser. Microsoft Edge usually has the most natural ones.</p></div>
+  <div><label for="drone">Tanpura volume</label><input type="range" id="drone" min="0" max="100" value="55"></div>
+  <div><label for="breath">Breath sound volume</label><input type="range" id="breath" min="0" max="100" value="60"></div>
+</section>
+
+<footer>
+  <h2>Where the timings come from</h2>
+  <p>The order, breath counts, rests between stages and published speeds follow two studies: <a href="https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2024.1327119/full">Chhajer and Dagar, 2024</a> and <a href="https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.670227/full">Kanchibhotla and colleagues, 2022</a>. The Ujjayi count, the length of each Om, the gentle speed and the pauses between gentle rounds are this page's own choices. Where your teacher taught something different, follow your teacher.</p>
+  <p>This page is not made or endorsed by the Art of Living Foundation or Sri Sri Ravi Shankar, contains none of their recordings, and does not replace a course.</p>
+</footer>
+
+<dialog id="safe" aria-labelledby="safeT">
+  <h2 id="safeT">Before you begin</h2>
+  <p><strong>Skip this practice unless your doctor and teacher have cleared it</strong> if you are pregnant, had major surgery in the past 8 weeks, or have epilepsy or seizures, bipolar disorder, schizophrenia, high blood pressure, heart disease, a past stroke, glaucoma or retinal problems, a hernia, or a lung condition such as asthma or COPD.</p>
+  <p>Practise seated on the floor or a steady chair, on an empty stomach, never in water or while driving.</p>
+  <p>If you feel faint, very dizzy, tingly or unwell, stop and breathe normally. Get medical help for chest pain, fainting or a seizure.</p>
+  <div class="row"><button class="go" id="ok">I've learned this and I'm fit to start</button><button id="no">Not now</button></div>
+</dialog>
+
+<script>
+{
+const $ = i => document.getElementById(i);
+const clock = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+/* ---------- the practice ---------- */
+const PACE = { gentle: { long: 8, medium: 4, short: 1.5, gap: 20 }, published: { long: 3, medium: 4 / 3, short: 6 / 7, gap: 0 } };
+const STAGES = [
+  ['Ujjayi breath', '10 slow breaths', 'Sit tall and breathe through the nose with a soft sound at the back of the throat. Breathe in for 4, hold for 4, breathe out for 6, hold for 2. Use the arm positions your teacher showed you.'],
+  ['Bellows breath', '3 rounds of 20', 'Bhastrika. Breathe in quickly and out with force through the nose, with the arm movement you were taught. Let the breath go back to normal between rounds.'],
+  ['Three Oms', '3 long chants', 'Breathe in, then chant Om aloud for one long, easy breath out. Sit in silence after the third.'],
+  ['So Hum breathing', '3 rounds of 20 long, 40 medium, 40 short', 'Eyes closed. Think "So" as you breathe in and "Hum" as you breathe out. Keep the breath smooth and relaxed. After the third round come 8 slow breaths.'],
+  ['Rest', '5 minutes', 'Lie down on your back and let the breath look after itself. When the bell rings, roll to one side and sit up slowly.'],
+];
+// one segment: s stage, d seconds, c cue, w where text, a..b lotus openness, f sound, say spoken line
+function build(paceName) {
+  const P = PACE[paceName], seg = [];
+  const add = (s, d, c, w, a, b, f, say) => seg.push({ s, d, c, w, a, b, f, say });
+  const calm = (s, d, w, say, f) => add(s, d, s === 4 ? 'Rest' : 'Breathe normally', w, .35, .35, f, say);
+  calm(0, 12, 'Settle in', 'Sit comfortably, with your back straight. Close your eyes. We begin with Ujjayi breath.', 'bell');
+  for (let i = 1; i <= 10; i++) {
+    const w = `Breath ${i} of 10`;
+    add(0, 4, 'Breathe in', w, 0, 1, 'in', 'Breathe in.'); add(0, 4, 'Hold', w, 1, 1, '', 'Hold.');
+    add(0, 6, 'Breathe out', w, 1, 0, 'out', 'Breathe out.'); add(0, 2, 'Hold', w, 0, 0, '', 'Hold.');
+  }
+  calm(0, 20, 'Rest', 'Relax. Breathe normally. Next is bellows breath.');
+  for (let r = 1; r <= 3; r++) {
+    for (let i = 1; i <= 20; i++) { const w = `Round ${r} of 3, breath ${i} of 20`; add(1, 1.5, 'In', w, 0, 1, 'in', 'In'); add(1, 1.5, 'Out', w, 1, 0, 'out', 'Out'); }
+    calm(1, 20, r < 3 ? `Rest after round ${r}` : 'Rest', r < 3 ? 'Relax. Breathe normally.' : 'Relax. Next, we chant Om three times.', 'bell');
+  }
+  for (let i = 1; i <= 3; i++) { add(2, 4, 'Breathe in', `Om ${i} of 3`, 0, 1, 'in', 'Breathe in.'); add(2, 10, 'Om', `Om ${i} of 3`, 1, 0, 'om', 'Om'); add(2, 2, '', `Om ${i} of 3`, 0, 0, '', ''); }
+  calm(2, 15, 'Silence', 'Relax. Next is So Hum. So, as you breathe in. Hum, as you breathe out.');
+  const pair = (p, w) => { const d = P[p], v = paceName + '-' + p; add(3, d / 2, 'So', w, 0, 1, 'in', 'So'); seg.at(-1).v = v; add(3, d / 2, 'Hum', w, 1, 0, 'out', 'Hum'); seg.at(-1).v = v; };
+  for (let r = 1; r <= 3; r++) {
+    for (const [p, n] of [['long', 20], ['medium', 40], ['short', 40]]) for (let i = 1; i <= n; i++) pair(p, `Round ${r} of 3, ${p} breath ${i} of ${n}`);
+    if (r < 3 && P.gap) calm(3, P.gap, `Rest after round ${r}`, 'Relax. Breathe normally.');
+  }
+  for (let i = 1; i <= 8; i++) pair('long', `Closing breath ${i} of 8`);
+  calm(4, 300, 'Lie down on your back', 'Let go. Gently lie down on your back, and rest.', 'bell');
+  let t = 0; for (const e of seg) { e.t = t; t += e.d; }
+  const stage = STAGES.map((_, s) => { const x = seg.filter(e => e.s === s); return { t: x[0].t, d: x.reduce((a, e) => a + e.d, 0) }; });
+  return { seg, stage, total: t };
+}
+
+/* ---------- lotus ---------- */
+const petals = [];
+const petal = (g, a, len, wide, fill) => {
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', `M0 10C${-wide} ${-len * .3} ${-wide * .8} ${-len * .72} 0 ${-len}C${wide * .8} ${-len * .72} ${wide} ${-len * .3} 0 10`);
+  p.setAttribute('fill', fill); p.setAttribute('stroke', '#b8405f'); p.setAttribute('stroke-width', '1.5');
+  $(g).append(p); petals.push([p, a]);
+};
+for (const a of [-84, 84, -62, 62, -40, 40, -19, 19, 0]) petal('back', a, 205, 44, '#e5738c');
+for (const a of [-70, 70, -46, 46, -23, 23, 0]) petal('front', a, 150, 40, a ? '#f7a8b2' : '#ffd0d0');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+function lotus(k) {
+  if (still.matches) k = .7;
+  for (const [p, a] of petals) p.setAttribute('transform', `rotate(${(a * (.22 + .78 * k)).toFixed(2)})`);
+  $('sun').setAttribute('r', (130 + 45 * k).toFixed(1));
+}
+
+/* ---------- sound ---------- */
+function pluck(ctx, f) { // Karplus-Strong string
+  const sr = ctx.sampleRate, b = ctx.createBuffer(1, sr * 6, sr), d = b.getChannelData(0), N = Math.round(sr / f - .5);
+  let lp = 0, pk = 0;
+  for (let i = 0; i < N; i++) { lp += .25 * (Math.random() * 2 - 1 - lp); d[i] = lp; }
+  for (let i = N; i < d.length; i++) d[i] = .4994 * (d[i - N] + d[Math.max(0, i - N - 1)]);
+  for (const v of d) pk = Math.max(pk, Math.abs(v));
+  for (let i = 0; i < d.length; i++) d[i] *= Math.min(1, i / (sr * .02)) * Math.min(1, (d.length - i) / sr) / pk;
+  return b;
+}
+function studio(ctx) {
+  const master = ctx.createGain(), wet = ctx.createConvolver(), sr = ctx.sampleRate, ir = ctx.createBuffer(2, sr * 2.8, sr);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < d.length; i++) { lp += .3 * (Math.random() * 2 - 1 - lp); d[i] = lp * (1 - i / d.length) ** 3; } }
+  wet.buffer = ir; const wg = ctx.createGain(); wg.gain.value = .5;
+  master.connect(ctx.destination); master.connect(wet).connect(wg).connect(ctx.destination);
+  const noise = ctx.createBuffer(1, sr * 4, sr), n = noise.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+  const drone = ctx.createGain(); drone.connect(master);
+  return { ctx, master, noise, drone, strings: [103.83, 138.59, 138.59, 69.3].map(f => pluck(ctx, f)) };
+}
+function breathe(S, out, e, at) {
+  const { ctx } = S, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), inn = e.f === 'in', d = e.d * .94;
+  s.buffer = S.noise; s.loop = true; f.type = 'bandpass'; f.Q.value = .9;
+  f.frequency.setValueAtTime(inn ? 420 : 900, at); f.frequency.linearRampToValueAtTime(inn ? 1050 : 320, at + d);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(inn ? .16 : .2, at + d * (inn ? .6 : .3)); g.gain.linearRampToValueAtTime(0, at + d);
+  s.connect(f).connect(g).connect(out); s.start(at, Math.random() * 3); s.stop(at + d + .02);
+}
+function tones(S, out, list, at, up, d) {
+  for (const [f, a] of list) {
+    const o = S.ctx.createOscillator(), g = S.ctx.createGain(); o.frequency.value = f;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(a, at + up);
+    up < .1 ? g.gain.exponentialRampToValueAtTime(.0004, at + d) : g.gain.linearRampToValueAtTime(0, at + d);
+    o.connect(g).connect(out); o.start(at); o.stop(at + d + .05);
+  }
+}
+const bell = (S, out, at) => tones(S, out, [[277.2, .13], [278.4, .1], [748, .05], [1420, .02]], at, .012, 6);
+function sound(S, out, e, at, vox) {
+  if (e.v && mine[e.v]) { if (e.c === 'So') playMine(S.ctx, vox || out, mine[e.v], at); return; } // one recording covers So and Hum
+  if (e.f === 'in' || e.f === 'out') breathe(S, out, e, at);
+  else if (e.f === 'om') tones(S, S.master, [[138.6, .12], [139.1, .08], [277.2, .05], [415.8, .015]], at, 2.5, e.d);
+  else if (e.f === 'bell') bell(S, S.master, at);
+}
+
+/* ---------- your own voice: one take = one whole So-Hum breath ---------- */
+const mine = {};
+function playMine(ctx, out, take, at) {
+  const b = ctx.createBuffer(1, take.pcm.length, take.sr), s = ctx.createBufferSource(); b.copyToChannel(take.pcm, 0);
+  s.buffer = b; s.connect(out); s.start(Math.max(at, ctx.currentTime));
+}
+function cut(pcm, sr, go, d) { // go: second the cue appeared; keep d seconds from where the voice starts
+  const from = Math.max(0, Math.floor((go - .15) * sr)), all = pcm.subarray(from, from + Math.ceil((d + 1) * sr)), w = Math.round(sr * .01);
+  const loud = []; for (let i = 0; i + w <= all.length; i += w) { let q = 0; for (let j = 0; j < w; j++) q += all[i + j] ** 2; loud.push(Math.sqrt(q / w)); }
+  const top = Math.max(0, ...loud); if (top < .004) return null;
+  const first = loud.findIndex(v => v > top * .08), a = Math.min(Math.max(0, first * w - Math.round(sr * .03)), Math.round(sr * .85));
+  const n = Math.round(d * sr), out = new Float32Array(n), src = all.subarray(a, a + n); out.set(src);
+  let pk = 0; for (const v of out) pk = Math.max(pk, Math.abs(v));
+  const up = sr * .015, down = sr * Math.min(.12, d * .06);
+  for (let i = 0; i < n; i++) out[i] *= .75 / pk * Math.min(1, i / up) * Math.min(1, (n - i) / down);
+  return { pcm: out, sr };
+}
+const db = new Promise((ok, no) => { const q = indexedDB.open('kriya-voice', 1); q.onupgradeneeded = () => q.result.createObjectStore('takes'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+db.catch(() => {});
+const box = async (mode, fn) => { const x = (await db).transaction('takes', mode), r = fn(x.objectStore('takes')); return new Promise((ok, no) => { x.oncomplete = () => ok(r.result); x.onerror = () => no(x.error); }); };
+let taking = false;
+function rows() {
+  const pace = $('pace').value;
+  $('takes').innerHTML = ['long', 'medium', 'short'].map(p => { const k = pace + '-' + p, has = mine[k];
+    return `<div class="take"><b>${p[0].toUpperCase() + p.slice(1)}</b><span>${has ? 'Your voice' : 'Not recorded'}</span><button data-rec="${p}" aria-label="Record ${p} breath">${has ? 'Record again' : 'Record'}</button>${has ? `<button data-hear="${p}" aria-label="Hear ${p} breath">Hear it</button><button data-del="${p}" aria-label="Delete ${p} breath">Delete</button>` : ''}</div>`; }).join('');
+}
+async function keepTake(k, take) {
+  mine[k] = take; rows();
+  try { await box('readwrite', s => s.put(take, k)); $('takeMsg').textContent = 'Saved. Press Hear it to check.'; }
+  catch { $('takeMsg').textContent = 'Recorded, but this browser could not save it for next time.'; }
+}
+async function record(p) {
+  if (taking) return; if (R) $('stop').click();
+  if (!navigator.mediaDevices || !self.MediaRecorder) { $('takeMsg').textContent = 'This browser cannot record. Try the latest Chrome, Edge or Safari.'; return; }
+  let mic; try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false } }); }
+  catch { $('takeMsg').textContent = 'The microphone is blocked. Allow it in the browser and press Record again.'; return; }
+  taking = true; $('play').disabled = true; hush(); scrollTo(0, 0);
+  const k = $('pace').value + '-' + p, d = PACE[$('pace').value][p], parts = [], m = new MediaRecorder(mic), wait = ms => new Promise(r => setTimeout(r, ms));
+  $('pace').disabled = true; m.ondataavailable = e => parts.push(e.data);
+  const began = new Promise(r => m.onstart = () => r(performance.now())); m.start(); const t0 = await began;
+  $('where').textContent = `${p[0].toUpperCase() + p.slice(1)} breath: chant So for ${(d / 2).toFixed(1)} seconds, then Hum for ${(d / 2).toFixed(1)}, without a gap`;
+  for (const n of [3, 2, 1]) { $('cue').textContent = n; lotus(0); await wait(1000); }
+  const go = performance.now(); let x;
+  while ((x = (performance.now() - go) / 1000 / d) < 1) { $('cue').textContent = x < .5 ? 'Sohhh' : 'Hummm'; lotus(x < .5 ? x * 2 : 2 - x * 2); await wait(16); }
+  $('cue').textContent = 'Good'; await wait(1000);
+  const ended = new Promise(r => m.onstop = r); m.stop(); await ended; mic.getTracks().forEach(t => t.stop());
+  taking = false; $('play').disabled = $('pace').disabled = false; idle(); $('takes').scrollIntoView({ block: 'center' });
+  try {
+    const b = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await new Blob(parts).arrayBuffer());
+    const take = cut(b.getChannelData(0), b.sampleRate, (go - t0) / 1000, d);
+    take ? await keepTake(k, take) : $('takeMsg').textContent = 'I could not hear a voice in that. Move closer to the microphone and try again.';
+  } catch { $('takeMsg').textContent = 'That recording did not work. Please try again.'; }
+}
+function hear(p) { // three breaths in a row, as in the practice
+  const take = mine[$('pace').value + '-' + p], ctx = new AudioContext(), d = take.pcm.length / take.sr;
+  for (let i = 0; i < 3; i++) playMine(ctx, ctx.destination, take, ctx.currentTime + .1 + i * d); setTimeout(() => ctx.close(), d * 3000 + 500);
+}
+$('takes').onclick = async e => {
+  const { rec, hear: h, del } = e.target.dataset; if (rec) record(rec); if (h) hear(h);
+  if (del) { const k = $('pace').value + '-' + del; delete mine[k]; rows(); $('takeMsg').textContent = 'Deleted.'; try { await box('readwrite', s => s.delete(k)); } catch {} }
+};
+(async () => { for (const a in PACE) for (const p of ['long', 'medium', 'short']) try { const t = await box('readonly', s => s.get(a + '-' + p)); if (t) mine[a + '-' + p] = t; } catch {} rows(); })();
+
+/* ---------- settings ---------- */
+let saved = {}; try { saved = JSON.parse(localStorage.getItem('kriya-page') || '{}'); } catch {}
+const keep = () => { saved = { ...saved, pace: $('pace').value, drone: $('drone').value, breath: $('breath').value }; try { localStorage.setItem('kriya-page', JSON.stringify(saved)); } catch {} };
+for (const i of ['pace', 'drone', 'breath']) if (saved[i] != null) $(i).value = saved[i];
+if (!$('pace').value) $('pace').value = 'gentle';
+let voices = [];
+const natural = v => /natural|online|google|premium|enhanced|siri/i.test(v.name);
+function fillVoices() {
+  if (!self.speechSynthesis) { $('voice').innerHTML = '<option value="">Not available in this browser</option>'; return; }
+  voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => (natural(b) * 2 + /IN$/i.test(b.lang)) - (natural(a) * 2 + /IN$/i.test(a.lang)));
+  $('voice').replaceChildren(new Option('Off', ''), ...voices.map(v => new Option(`${v.name} (${v.lang})`, v.voiceURI)));
+  const pick = saved.voice ?? voices[0]?.voiceURI;
+  $('voice').value = voices.some(v => v.voiceURI === pick) ? pick : '';
+}
+fillVoices(); self.speechSynthesis?.addEventListener?.('voiceschanged', fillVoices);
+function speak(text, d = 9) { // d: seconds this cue has
+  const v = voices.find(v => v.voiceURI === $('voice').value); if (!text || !v) return;
+  const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = d < .6 ? 1.5 : d < 1 ? 1.15 : d < 2.5 ? .8 : /^(So|Hum|Om)$/.test(text) ? .5 : .8; u.pitch = .92; u.volume = .9;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+// iPhones only allow speech that first starts from a tap
+const unlock = () => { if ($('voice').value) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } };
+const hush = () => self.speechSynthesis?.cancel();
+$('voice').onchange = () => { saved.voice = $('voice').value; keep(); speak('Breathe in. And let go.'); };
+const levels = () => { if (R) { R.S.drone.gain.value = $('drone').value / 100 * .35; R.air.gain.value = $('breath').value / 60; } };
+$('drone').oninput = $('breath').oninput = () => { levels(); keep(); };
+
+/* ---------- player ---------- */
+let plan, R = null, begun = false, from = 0, lock = null;
+function show() {
+  plan = build($('pace').value);
+  $('list').innerHTML = STAGES.map(([n, c, t], i) => `<li><div><h3>${n}</h3><span>${c}, ${clock(plan.stage[i].d)}</span></div><p>${t}</p><button data-s="${i}" aria-label="Start from ${n}">Start here</button></li>`).join('');
+  $('bar').innerHTML = plan.stage.map(s => `<i style="flex:${s.d}"><b></b></i>`).join('');
+  $('paceNote').textContent = $('pace').value === 'gentle' ? 'Long 8, medium 4 and short 1.5 seconds per breath, with a short pause between rounds.' : 'About 20, 45 and 70 breaths a minute with no pause between rounds. Use it only if your teacher taught you this speed.';
+  idle();
+}
+function idle(done) {
+  $('cue').textContent = done ? 'Complete' : 'Ready'; $('count').textContent = '';
+  $('where').textContent = done ? 'Roll to one side and sit up slowly.' : ''; $('left').textContent = clock(plan.total) + ' in all';
+  for (const b of $('bar').querySelectorAll('b')) b.style.width = done ? '100%' : 0;
+  lotus(.8);
+}
+$('pace').onchange = () => { keep(); show(); rows(); };
+function start(s) {
+  const ctx = new (self.AudioContext || self.webkitAudioContext)(), S = studio(ctx);
+  R = { S, ctx, air: null, t0: 0, i: 0, next: 0, sp: 0, paused: false, pk: 0, pt: ctx.currentTime + .2 };
+  unlock(); jump(s); R.timer = setInterval(tick, 40);
+  $('pace').disabled = true; $('stop').disabled = $('skip').disabled = false; $('play').textContent = 'Pause';
+  awake(); requestAnimationFrame(draw);
+}
+function jump(s) {
+  R.air?.disconnect(); R.vox?.disconnect(); R.vox = R.ctx.createGain(); R.vox.connect(R.S.master);
+  R.air = R.ctx.createGain(); R.air.connect(R.S.master); levels();
+  R.t0 = R.ctx.currentTime + .3 - plan.stage[s].t;
+  R.i = R.next = R.sp = plan.seg.findIndex(e => e.s === s); if (R.timer) hush(); tick();
+}
+function tick() { // sound is queued ahead so a hidden tab keeps time
+  if (!R || R.paused) return;
+  const now = R.ctx.currentTime, t = now - R.t0, q = plan.seg;
+  while (R.next < q.length && q[R.next].t < t + 3) { const e = q[R.next++]; sound(R.S, R.air, e, R.t0 + e.t, R.vox); }
+  while (R.pt < now + 3) {
+    const s = R.ctx.createBufferSource(), g = R.ctx.createGain(); s.buffer = R.S.strings[R.pk % 4]; g.gain.value = R.pk % 4 === 3 ? .9 : .65;
+    s.connect(g).connect(R.S.drone); s.start(Math.max(now, R.pt)); R.pt += R.pk++ % 4 === 3 ? 1.9 : 1.15;
+  }
+  while (R.i + 1 < q.length && q[R.i + 1].t <= t) R.i++;
+  let cue = null; while (R.sp < q.length && q[R.sp].t <= t + .08) cue = q[R.sp++]; // slightly early: speech takes a moment to start
+  if (cue && !(cue.v && mine[cue.v])) speak(cue.say, cue.d);
+  if (t >= plan.total) {
+    const { ctx, S } = R; clearInterval(R.timer); S.drone.gain.setTargetAtTime(0, now, 1.2); bell(S, S.master, now); setTimeout(() => ctx.close(), 8000);
+    R = null; ended(true); speak('The practice is complete. Roll to one side, and sit up slowly.');
+  }
+}
+function ended(done) {
+  $('pace').disabled = false; $('stop').disabled = $('skip').disabled = true; $('play').textContent = 'Begin';
+  lock?.release().catch(() => {}); lock = null; idle(done);
+}
+const set = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
+function draw() {
+  if (!R) return;
+  const t = R.ctx.currentTime - R.t0, q = plan.seg; let i = R.i; while (i + 1 < q.length && q[i + 1].t <= t) i++;
+  const e = q[i], x = Math.min(1, Math.max(0, (t - e.t) / e.d)), k = (1 - Math.cos(Math.PI * x)) / 2;
+  lotus(e.a + (e.b - e.a) * k);
+  set('cue', R.paused ? 'Paused' : e.c);
+  set('count', e.d > 60 || e.d < 3 ? '' : String(Math.max(1, Math.ceil(e.t + e.d - t))));
+  set('where', e.d < 2 && e.s !== 1 ? e.w : `${STAGES[e.s][0]}: ${e.w}`);
+  set('left', clock(plan.total - Math.max(t, 0)) + ' left');
+  $('bar').querySelectorAll('b').forEach((b, n) => { const s = plan.stage[n]; b.style.width = Math.min(100, Math.max(0, (t - s.t) / s.d * 100)) + '%'; });
+  $('skip').disabled = e.s === STAGES.length - 1;
+  requestAnimationFrame(draw);
+}
+function ask(s) { from = s; if (R) { if (R.paused) toggle(); jump(s); scrollTo(0, 0); } else if (begun) { start(s); scrollTo(0, 0); } else $('safe').showModal(); }
+async function toggle() { R.paused = !R.paused; $('play').textContent = R.paused ? 'Resume' : 'Pause'; if (R.paused) hush(); await (R.paused ? R.ctx.suspend() : R.ctx.resume()); }
+$('play').onclick = () => R ? toggle() : ask(0);
+$('ok').onclick = () => { begun = true; $('safe').close(); start(from); scrollTo(0, 0); };
+$('no').onclick = () => $('safe').close();
+$('skip').onclick = () => ask(Math.min(STAGES.length - 1, plan.seg[R.i].s + 1));
+$('stop').onclick = () => { clearInterval(R.timer); R.ctx.close(); R = null; hush(); ended(); };
+$('list').onclick = e => { const b = e.target.closest('button'); if (b) ask(+b.dataset.s); };
+async function awake() { try { const l = await navigator.wakeLock.request('screen'); R ? lock = l : l.release(); } catch {} }
+document.addEventListener('visibilitychange', () => { if (R && !document.hidden) awake(); });
+show();
+self.kriya = { cut, mine, keepTake, build, studio, sound, get run() { return R; }, get plan() { return plan; } };
+}
+</script>
+</body>
+</html>
